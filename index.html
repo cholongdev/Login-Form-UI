@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Obsidian Login</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #000000;
+            --secondary-bg: #0a0a0a;
+            --accent: #D4AF37;
+            --accent-light: #F4E87C;
+            --text-primary: #ffffff;
+            --text-secondary: #cccccc;
+            --error: #ff4444;
+            --success: #44ff44;
+            --border: rgba(212, 175, 55, 0.3);
+            --shadow: rgba(212, 175, 55, 0.1);
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-bg) 0%, var(--secondary-bg) 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 20%, rgba(212, 175, 55, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 80%, rgba(212, 175, 55, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .brand {
+            text-align: center;
+            z-index: 1;
+            position: relative;
+        }
+
+        .brand h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+        }
+
+        .brand p {
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+            margin-bottom: 3rem;
+        }
+
+        .illustration {
+            width: 300px;
+            height: 300px;
+            z-index: 1;
+            position: relative;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            background: var(--primary-bg);
+        }
+
+        .form-container {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .form-group {
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 1rem 1rem 0.5rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--shadow);
+        }
+
+        .form-label {
+            position: absolute;
+            left: 1rem;
+            top: 1rem;
+            color: var(--text-secondary);
+            pointer-events: none;
+            transition: var(--transition);
+            font-size: 1rem;
+        }
+
+        .form-input:focus + .form-label,
+        .form-input:not(:placeholder-shown) + .form-label {
+            top: 0.5rem;
+            font-size: 0.8rem;
+            color: var(--accent);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 1rem;
+            top: 1rem;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .password-toggle:hover {
+            color: var(--accent);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .checkbox-input {
+            margin-right: 0.5rem;
+        }
+
+        .checkbox-label {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .forgot-link {
+            color: var(--accent);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            cursor: pointer;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-light) 100%);
+            border: none;
+            border-radius: 4px;
+            color: var(--primary-bg);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 175, 55, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(0);
+        }
+
+        .submit-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .submit-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .error-message {
+            color: var(--error);
+            font-size: 0.8rem;
+            margin-top: 0.5rem;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: var(--transition);
+        }
+
+        .error-message.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .shake {
+            animation: shake 0.5s ease-in-out;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-left-color: var(--primary-bg);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 0.5rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .success-state {
+            text-align: center;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: var(--transition);
+        }
+
+        .success-state.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .checkmark {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            background: var(--success);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: checkmark 0.8s ease-in-out;
+        }
+
+        .checkmark::after {
+            content: '✓';
+            color: white;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        @keyframes checkmark {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .forgot-state {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(20px);
+            transition: var(--transition);
+            pointer-events: none;
+        }
+
+        .forgot-state.show {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .back-link {
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .recovery-btn {
+            width: 100%;
+            padding: 1rem;
+            background: var(--accent);
+            border: none;
+            border-radius: 4px;
+            color: var(--primary-bg);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .recovery-btn:hover {
+            background: var(--accent-light);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+            }
+            .left-panel {
+                flex: none;
+                height: 40vh;
+                padding: 1rem;
+            }
+            .brand h1 {
+                font-size: 2.5rem;
+            }
+            .illustration {
+                width: 200px;
+                height: 200px;
+            }
+            .right-panel {
+                flex: 1;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="left-panel">
+            <div class="brand">
+                <h1>Obsidian</h1>
+                <p>Enter the realm of luxury</p>
+            </div>
+            <svg class="illustration" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" style="stop-color:#D4AF37;stop-opacity:1" />
+                        <stop offset="100%" style="stop-color:#F4E87C;stop-opacity:1" />
+                    </linearGradient>
+                </defs>
+                <circle cx="150" cy="150" r="120" fill="none" stroke="url(#goldGradient)" stroke-width="2" opacity="0.3"/>
+                <circle cx="150" cy="150" r="80" fill="none" stroke="url(#goldGradient)" stroke-width="1" opacity="0.5"/>
+                <circle cx="150" cy="150" r="40" fill="none" stroke="url(#goldGradient)" stroke-width="1" opacity="0.7"/>
+                <rect x="130" y="130" width="40" height="40" fill="none" stroke="url(#goldGradient)" stroke-width="1" transform="rotate(45 150 150)"/>
+                <polygon points="150,70 170,110 190,110 180,130 200,170 150,150 100,170 120,130 110,110 130,110" fill="url(#goldGradient)" opacity="0.6"/>
+            </svg>
+        </div>
+        <div class="right-panel">
+            <div class="form-container">
+                <!-- Login Form -->
+                <div id="login-form" class="form-state">
+                    <div class="form-group">
+                        <input type="email" id="email" class="form-input" placeholder=" " required>
+                        <label for="email" class="form-label">Email</label>
+                        <div class="error-message" id="email-error"></div>
+                    </div>
+                    <div class="form-group">
+                        <input type="password" id="password" class="form-input" placeholder=" " required>
+                        <label for="password" class="form-label">Password</label>
+                        <button type="button" class="password-toggle" id="password-toggle">👁️</button>
+                        <div class="error-message" id="password-error"></div>
+                    </div>
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="remember" class="checkbox-input">
+                        <label for="remember" class="checkbox-label">Remember me</label>
+                    </div>
+                    <button type="button" class="submit-btn" id="submit-btn">Sign In</button>
+                    <div style="text-align: center; margin-top: 1rem;">
+                        <a href="#" class="forgot-link" id="forgot-link">Forgot password?</a>
+                    </div>
+                </div>
+
+                <!-- Forgot Password Form -->
+                <div id="forgot-form" class="forgot-state">
+                    <div class="back-link" id="back-link">← Back to sign in</div>
+                    <div class="form-group">
+                        <input type="email" id="recovery-email" class="form-input" placeholder=" " required>
+                        <label for="recovery-email" class="form-label">Recovery Email</label>
+                        <div class="error-message" id="recovery-error"></div>
+                    </div>
+                    <button type="button" class="recovery-btn" id="recovery-btn">Send Recovery Email</button>
+                </div>
+
+                <!-- Success State -->
+                <div id="success-state" class="success-state">
+                    <div class="checkmark"></div>
+                    <h2>Welcome back!</h2>
+                    <p>You have successfully signed in.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loginForm = document.getElementById('login-form');
+        const forgotForm = document.getElementById('forgot-form');
+        const successState = document.getElementById('success-state');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const recoveryEmailInput = document.getElementById('recovery-email');
+        const passwordToggle = document.getElementById('password-toggle');
+        const submitBtn = document.getElementById('submit-btn');
+        const recoveryBtn = document.getElementById('recovery-btn');
+        const forgotLink = document.getElementById('forgot-link');
+        const backLink = document.getElementById('back-link');
+        const emailError = document.getElementById('email-error');
+        const passwordError = document.getElementById('password-error');
+        const recoveryError = document.getElementById('recovery-error');
+
+        // State management
+        let currentState = 'login'; // 'login', 'forgot', 'success'
+
+        // Password toggle functionality
+        passwordToggle.addEventListener('click', () => {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            passwordToggle.textContent = type === 'password' ? '👁️' : '🙈';
+        });
+
+        // Form validation
+        function validateEmail(email) {
+            const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return re.test(email);
+        }
+
+        function validatePassword(password) {
+            return password.length >= 8;
+        }
+
+        function showError(element, message) {
+            element.textContent = message;
+            element.classList.add('show');
+        }
+
+        function hideError(element) {
+            element.classList.remove('show');
+        }
+
+        function clearErrors() {
+            hideError(emailError);
+            hideError(passwordError);
+            hideError(recoveryError);
+        }
+
+        // State transitions
+        function switchToState(newState) {
+            currentState = newState;
+            loginForm.style.opacity = newState === 'login' ? '1' : '0';
+            loginForm.style.pointerEvents = newState === 'login' ? 'auto' : 'none';
+            forgotForm.classList.toggle('show', newState === 'forgot');
+            successState.classList.toggle('show', newState === 'success');
+        }
+
+        // Event listeners
+        forgotLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchToState('forgot');
+        });
+
+        backLink.addEventListener('click', () => {
+            switchToState('login');
+        });
+
+        submitBtn.addEventListener('click', () => {
+            clearErrors();
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+
+            let hasError = false;
+
+            if (!validateEmail(email)) {
+                showError(emailError, 'Please enter a valid email address');
+                hasError = true;
+            }
+
+            if (!validatePassword(password)) {
+                showError(passwordError, 'Password must be at least 8 characters');
+                hasError = true;
+            }
+
+            if (hasError) {
+                loginForm.classList.add('shake');
+                setTimeout(() => loginForm.classList.remove('shake'), 500);
+                return;
+            }
+
+            // Simulate loading
+            submitBtn.innerHTML = '<div class="spinner"></div>Signing in…';
+            submitBtn.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                // Assume success for demo
+                switchToState('success');
+            }, 2000);
+        });
+
+        recoveryBtn.addEventListener('click', () => {
+            hideError(recoveryError);
+            const email = recoveryEmailInput.value.trim();
+
+            if (!validateEmail(email)) {
+                showError(recoveryError, 'Please enter a valid email address');
+                return;
+            }
+
+            // Simulate sending recovery email
+            recoveryBtn.textContent = 'Sending…';
+            recoveryBtn.disabled = true;
+
+            setTimeout(() => {
+                alert('Recovery email sent! (Demo)');
+                recoveryBtn.textContent = 'Send Recovery Email';
+                recoveryBtn.disabled = false;
+                switchToState('login');
+            }, 1500);
+        });
+
+        // Floating labels for recovery email
+        recoveryEmailInput.addEventListener('input', () => {
+            if (recoveryEmailInput.value) {
+                recoveryEmailInput.classList.add('filled');
+            } else {
+                recoveryEmailInput.classList.remove('filled');
+            }
+        });
+
+        // Accessibility
+        document.querySelectorAll('.form-input').forEach(input => {
+            input.addEventListener('focus', () => {
+                input.setAttribute('aria-expanded', 'true');
+            });
+            input.addEventListener('blur', () => {
+                input.setAttribute('aria-expanded', 'false');
+            });
+        });
+    </script>
+</body>
+</html>
